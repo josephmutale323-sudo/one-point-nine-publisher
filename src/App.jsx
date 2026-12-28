@@ -466,6 +466,427 @@ function OnePointNinePlatform() {
       return DEFAULT_SUBSCRIBERS;
     }
   });
+
   const [activeSubscriberId, setActiveSubscriberId] = useState(() => {
     try {
-    
+      const saved = JSON.parse(localStorage.getItem(SUBSCRIBER_STORAGE_KEY));
+      return saved?.activeId || DEFAULT_SUBSCRIBERS[0].id;
+    } catch {
+      return DEFAULT_SUBSCRIBERS[0].id;
+    }
+  });
+
+  const activeSubscriber = useMemo(
+    () =>
+      subscribers.find((s) => s.id === activeSubscriberId) ||
+      subscribers[0] ||
+      DEFAULT_SUBSCRIBERS[0],
+    [subscribers, activeSubscriberId]
+  );
+
+  const filteredBooks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return books.filter((book) => {
+      const matchesGenre =
+        selectedGenre === "All" || book.genre === selectedGenre;
+      const matchesQuery =
+        !q ||
+        book.title.toLowerCase().includes(q) ||
+        book.author.toLowerCase().includes(q) ||
+        book.isbn13.toLowerCase().includes(q);
+      return matchesGenre && matchesQuery;
+    });
+  }, [books, searchQuery, selectedGenre]);
+
+  const [checkoutBook, setCheckoutBook] = useState(null);
+  const [checkoutFormat, setCheckoutFormat] = useState("ebook");
+  const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0].id);
+  const [txReference, setTxReference] = useState("");
+  const [orderNotice, setOrderNotice] = useState("");
+
+  const handleConfirmOrder = (e) => {
+    e.preventDefault();
+    if (!checkoutBook) return;
+    if (paymentMethod === "airtel_money" && !txReference.trim()) {
+      setOrderNotice(
+        "Enter your Airtel Money transaction ID after sending to +260 975 691 943 (Joseph Mutale)."
+      );
+      return;
+    }
+    const price =
+      checkoutFormat === "hardcopy"
+        ? checkoutBook.hardcopyPriceZmw
+        : checkoutFormat === "audiobook"
+        ? checkoutBook.audiobookPriceZmw
+        : checkoutBook.ebookPriceZmw;
+
+    setOrderNotice(
+      `Order submitted for "${checkoutBook.title}" (${checkoutFormat}, K${price}). Pending manual verification for +260 975 691 943 (Joseph Mutale).`
+    );
+    setTxReference("");
+    setCheckoutBook(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-white">
+      <header className="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-sm">
+              1.9
+            </div>
+            <div>
+              <h1 className="font-extrabold tracking-tight text-amber-400 leading-tight">
+                ONE POINT NINE
+              </h1>
+              <p className="text-[11px] text-slate-400 leading-tight">
+                Publishing &bull; Print &bull; Zambia
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={handleInstallApp}
+                className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 hover:bg-amber-300 transition"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Install App
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300"
+              aria-label="Toggle Menu"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <nav className="max-w-6xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+          {[
+            { id: "store", label: "Bookstore" },
+            { id: "print", label: "Print & Apparel" },
+            { id: "process", label: "10-Stage Publishing" },
+            { id: "terms", label: "Terms" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
+                activeTab === tab.id
+                  ? "bg-amber-400 text-slate-950"
+                  : "bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+        {orderNotice && (
+          <div className="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-4 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-2.5 text-sm text-emerald-200">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              <span>{orderNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOrderNotice("")}
+              className="text-emerald-300 hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {activeTab === "store" && (
+          <section className="space-y-5">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search title, author, or ISBN..."
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              <select
+                value={selectedGenre}
+                onChange={(e) => setSelectedGenre(e.target.value)}
+                className="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400"
+              >
+                <option value="All">All Genres</option>
+                {BOOK_GENRES.map((genre) => (
+                  <option key={genre} value={genre}>
+                    {genre}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {filteredBooks.map((book) => (
+                <article
+                  key={book.id}
+                  className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col"
+                >
+                  <div
+                    className={`p-5 bg-gradient-to-br ${book.coverColor} border-b border-slate-800`}
+                  >
+                    <span
+                      className={`text-[10px] font-bold tracking-widest uppercase ${book.accentText}`}
+                    >
+                      {book.emblem}
+                    </span>
+                    <h2 className="mt-2 text-xl font-extrabold text-white">
+                      {book.title}
+                    </h2>
+                    <p className="text-xs text-slate-300">{book.author}</p>
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-2">
+                      <p className="text-xs text-slate-400">
+                        {book.genre} &bull; ISBN {book.isbn13}
+                      </p>
+                      <p className="text-sm text-slate-300 leading-relaxed">
+                        {book.description}
+                      </p>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                        <div className="bg-slate-950 rounded-lg p-2 border border-slate-800">
+                          <div className="text-slate-400">eBook</div>
+                          <div className="font-bold text-amber-400">
+                            K{book.ebookPriceZmw}
+                          </div>
+                        </div>
+                        <div className="bg-slate-950 rounded-lg p-2 border border-slate-800">
+                          <div className="text-slate-400">Audio</div>
+                          <div className="font-bold text-amber-400">
+                            K{book.audiobookPriceZmw}
+                          </div>
+                        </div>
+                        <div className="bg-slate-950 rounded-lg p-2 border border-slate-800">
+                          <div className="text-slate-400">Print</div>
+                          <div className="font-bold text-amber-400">
+                            K{book.hardcopyPriceZmw}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCheckoutBook(book);
+                          setCheckoutFormat("ebook");
+                          setPaymentMethod("airtel_money");
+                          setTxReference("");
+                        }}
+                        className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition"
+                      >
+                        Buy Now
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeTab === "print" && (
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {PRINT_SERVICES.map((service) => {
+              const Icon = service.icon;
+              return (
+                <div
+                  key={service.id}
+                  className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
+                >
+                  <div className="flex items-center gap-2.5 text-amber-400 font-bold">
+                    <Icon className="w-5 h-5" />
+                    <h3>{service.name}</h3>
+                  </div>
+                  <p className="text-sm text-slate-300">{service.desc}</p>
+                  <ul className="text-xs text-slate-400 space-y-1 pt-1">
+                    {service.options.map((opt) => (
+                      <li key={opt}>
+                        {opt} —{" "}
+                        <span className="text-amber-300 font-semibold">
+                          K{service.unitPriceZmw[opt]}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </section>
+        )}
+
+        {activeTab === "process" && (
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {INTERNATIONAL_PUBLISHING_STAGES.map((stage) => {
+              const Icon = stage.icon;
+              return (
+                <div
+                  key={stage.number}
+                  className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>
+                      {stage.number}. {stage.name}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300">{stage.activities}</p>
+                  <p className="text-[11px] text-slate-500">
+                    Gate: {stage.gate}
+                  </p>
+                </div>
+              );
+            })}
+          </section>
+        )}
+
+        {activeTab === "terms" && (
+          <section className="space-y-3">
+            {TERMS_CLAUSES.map((clause) => {
+              const Icon = clause.icon;
+              return (
+                <div
+                  key={clause.number}
+                  className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>
+                        {clause.number}. {clause.title}
+                      </span>
+                    </div>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-amber-300">
+                      {clause.badge}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300">{clause.summary}</p>
+                  <ul className="list-disc list-inside text-xs text-slate-400 space-y-1">
+                    {clause.points.map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </section>
+        )}
+      </main>
+
+      {checkoutBook && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-slate-900 border border-amber-400/40 rounded-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold text-white">
+                  Checkout: {checkoutBook.title}
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Signed in as {activeSubscriber?.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCheckoutBook(null)}
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmOrder} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">
+                  Format
+                </label>
+                <select
+                  value={checkoutFormat}
+                  onChange={(e) => setCheckoutFormat(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
+                >
+                  <option value="ebook">
+                    eBook — K{checkoutBook.ebookPriceZmw}
+                  </option>
+                  <option value="audiobook">
+                    Audiobook — K{checkoutBook.audiobookPriceZmw}
+                  </option>
+                  <option value="hardcopy">
+                    Hard Copy — K{checkoutBook.hardcopyPriceZmw}
+                  </option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">
+                  Payment Method
+                </label>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
+                >
+                  {PAYMENT_METHODS.map((pm) => (
+                    <option key={pm.id} value={pm.id}>
+                      {pm.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {paymentMethod === "airtel_money" && (
+                <div className="bg-amber-400/10 border border-amber-400/40 rounded-xl p-3 space-y-2">
+                  <p className="text-xs text-amber-200 leading-relaxed">
+                    Send payment via <strong>Airtel Money</strong> to{" "}
+                    <strong>+260 975 691 943</strong> (
+                    <strong>Joseph Mutale</strong>), then enter your
+                    transaction ID below for manual verification.
+                  </p>
+                  <input
+                    type="text"
+                    value={txReference}
+                    onChange={(e) => setTxReference(e.target.value)}
+                    placeholder="e.g. MP241228.1234.A12345"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-400/40 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition"
+              >
+                Submit Order for Verification
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AppErrorBoundary>
+      <OnePointNinePlatform />
+    </AppErrorBoundary>
+  );
+}
