@@ -725,7 +725,7 @@ function OnePointNinePlatform() {
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  Send Screenshot on WhatsApp
+                  Send the screenshot / proof of payment on WhatsApp
                 </a>
                 <button
                   type="button"
@@ -1012,6 +1012,17 @@ function OnePointNinePlatform() {
                     placeholder="e.g. MP241228.1234.A12345"
                     className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-400/40 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
                   />
+                  <a
+                    href={`https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(
+                      `Hello ONE POINT NINE Publisher, I am sending proof of payment for ${checkoutBook.title} (${checkoutFormat}) via Airtel Money to +260 975 691 943.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 underline hover:text-emerald-200"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    Send the screenshot / proof of payment on WhatsApp
+                  </a>
                 </div>
               )}
 
