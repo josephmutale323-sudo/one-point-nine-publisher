@@ -96,6 +96,8 @@ class AppErrorBoundary extends React.Component {
   }
 }
 
+const FORGED_COVER_URL = "/IMG-20261229-WA2864.jpg";
+
 const INITIAL_BOOKS = [
   {
     id: "BK-001",
@@ -110,6 +112,7 @@ const INITIAL_BOOKS = [
     audioDuration: "6h 15m",
     narrator: "Joseph Mutale",
     pages: 214,
+    coverUrl: FORGED_COVER_URL,
     description:
       "A seven-chapter guide to renewing the mind, dismantling strongholds, breaking generational family scripts, and sustaining a new standard.",
     coverColor: "from-slate-900 via-indigo-950 to-slate-950",
@@ -153,6 +156,26 @@ const INITIAL_BOOKS = [
     coverColor: "from-slate-800 via-slate-900 to-indigo-950",
     accentText: "text-amber-400",
     emblem: "BUSINESS",
+  },
+  {
+    id: "BK-004",
+    title: "FORGED (I)",
+    author: "Joseph Mutale",
+    genre: "Personal Growth",
+    isbn13: "978-9982-00-147-2",
+    isbnType: "ONE POINT NINE ISBN",
+    ebookPriceZmw: 147,
+    hardcopyPriceZmw: 295,
+    audiobookPriceZmw: 120,
+    audioDuration: "1h 15m",
+    narrator: "Joseph Mutale",
+    pages: 26,
+    coverUrl: FORGED_COVER_URL,
+    description:
+      "First Edition (2026) guide to renewing the mind, breaking generational patterns, dismantling strongholds, and bridging hard work with wisdom.",
+    coverColor: "from-amber-950 via-slate-900 to-slate-950",
+    accentText: "text-amber-400",
+    emblem: "FORGED • I",
   },
 ];
 
@@ -559,13 +582,46 @@ function OnePointNinePlatform() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300"
+              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:border-amber-400/50 transition"
               aria-label="Toggle Menu"
+              aria-expanded={mobileMenuOpen}
             >
-              <Menu className="w-4 h-4" />
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
+
+        {mobileMenuOpen && (
+          <div className="max-w-6xl mx-auto px-4 pb-3">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2 shadow-xl">
+              {[
+                { id: "store", label: "Bookstore" },
+                { id: "print", label: "Print & Apparel" },
+                { id: "process", label: "10-Stage Publishing" },
+                { id: "terms", label: "Terms & Conditions" },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                    activeTab === item.id
+                      ? "bg-amber-400 text-slate-950"
+                      : "text-slate-200 hover:bg-slate-800"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+              <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-400 px-3">
+                Airtel Money: <span className="text-amber-300 font-semibold">+260 975 691 943</span> (Joseph Mutale)
+              </div>
+            </div>
+          </div>
+        )}
 
         <nav className="max-w-6xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
           {[
@@ -641,17 +697,26 @@ function OnePointNinePlatform() {
                   className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col"
                 >
                   <div
-                    className={`p-5 bg-gradient-to-br ${book.coverColor} border-b border-slate-800`}
+                    className={`p-5 bg-gradient-to-br ${book.coverColor} border-b border-slate-800 space-y-3`}
                   >
-                    <span
-                      className={`text-[10px] font-bold tracking-widest uppercase ${book.accentText}`}
-                    >
-                      {book.emblem}
-                    </span>
-                    <h2 className="mt-2 text-xl font-extrabold text-white">
-                      {book.title}
-                    </h2>
-                    <p className="text-xs text-slate-300">{book.author}</p>
+                    {book.coverUrl && (
+                      <img
+                        src={book.coverUrl}
+                        alt={`${book.title} cover`}
+                        className="w-full h-56 object-cover rounded-xl border border-slate-800"
+                      />
+                    )}
+                    <div>
+                      <span
+                        className={`text-[10px] font-bold tracking-widest uppercase ${book.accentText}`}
+                      >
+                        {book.emblem}
+                      </span>
+                      <h2 className="mt-1 text-xl font-extrabold text-white">
+                        {book.title}
+                      </h2>
+                      <p className="text-xs text-slate-300">{book.author}</p>
+                    </div>
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-2">
