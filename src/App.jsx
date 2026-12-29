@@ -56,6 +56,23 @@ import {
   Trash2,
 } from "lucide-react";
 
+const WHATSAPP_BUSINESS_NUMBER = "260975691943";
+
+function buildWhatsAppProofUrl(order) {
+  const lines = [
+    "Hello ONE POINT NINE Publisher, I have made payment for my order:",
+    `Order ID: ${order.orderId}`,
+    `Book: ${order.title} (${order.format}, K${order.price})`,
+    `Payment Ref: ${order.reference}`,
+    order.buyerName ? `Buyer: ${order.buyerName}` : null,
+    "I am attaching my payment screenshot here to receive my book.",
+  ].filter(Boolean);
+
+  return `https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(
+    lines.join("\n")
+  )}`;
+}
+
 class AppErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -526,6 +543,8 @@ function OnePointNinePlatform() {
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0].id);
   const [txReference, setTxReference] = useState("");
   const [orderNotice, setOrderNotice] = useState("");
+  const [lastOrder, setLastOrder] = useState(null);
+  const [copiedOrderId, setCopiedOrderId] = useState(false);
 
   const handleConfirmOrder = (e) => {
     e.preventDefault();
@@ -534,8 +553,10 @@ function OnePointNinePlatform() {
       setOrderNotice(
         "Enter your Airtel Money transaction ID after sending to +260 975 691 943 (Joseph Mutale)."
       );
+      setLastOrder(null);
       return;
     }
+
     const price =
       checkoutFormat === "hardcopy"
         ? checkoutBook.hardcopyPriceZmw
@@ -543,8 +564,21 @@ function OnePointNinePlatform() {
         ? checkoutBook.audiobookPriceZmw
         : checkoutBook.ebookPriceZmw;
 
+    const orderId = `OPN-${Date.now().toString().slice(-6)}`;
+    const refText = txReference.trim() || "Attached in screenshot";
+
+    setLastOrder({
+      orderId,
+      title: checkoutBook.title,
+      format: checkoutFormat,
+      price,
+      reference: refText,
+      buyerName: activeSubscriber?.name || "",
+    });
+    setCopiedOrderId(false);
+
     setOrderNotice(
-      `Order submitted for "${checkoutBook.title}" (${checkoutFormat}, K${price}). Pending manual verification for +260 975 691 943 (Joseph Mutale).`
+      `Order ${orderId} submitted for "${checkoutBook.title}" (${checkoutFormat}, K${price}). Pending manual verification for +260 975 691 943 (Joseph Mutale).`
     );
     setTxReference("");
     setCheckoutBook(null);
@@ -569,6 +603,17 @@ function OnePointNinePlatform() {
           </div>
 
           <div className="flex items-center gap-2">
+            <a
+              href={`https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(
+                "Hello ONE POINT NINE Publisher, I need help with an order or book."
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition"
+            >
+              <Send className="w-3.5 h-3.5" />
+              WhatsApp
+            </a>
             {installPrompt && (
               <button
                 type="button"
@@ -617,7 +662,11 @@ function OnePointNinePlatform() {
                 </button>
               ))}
               <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-400 px-3">
-                Airtel Money: <span className="text-amber-300 font-semibold">+260 975 691 943</span> (Joseph Mutale)
+                Airtel Money &amp; WhatsApp:{" "}
+                <span className="text-amber-300 font-semibold">
+                  +260 975 691 943
+                </span>{" "}
+                (Joseph Mutale)
               </div>
             </div>
           </div>
@@ -648,18 +697,50 @@ function OnePointNinePlatform() {
 
       <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
         {orderNotice && (
-          <div className="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-4 flex items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5 text-sm text-emerald-200">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-              <span>{orderNotice}</span>
+          <div className="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5 text-sm text-emerald-200">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                <span>{orderNotice}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setOrderNotice("");
+                  setLastOrder(null);
+                  setCopiedOrderId(false);
+                }}
+                className="text-emerald-300 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setOrderNotice("")}
-              className="text-emerald-300 hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
+
+            {lastOrder && (
+              <div className="flex flex-wrap gap-2 pl-7">
+                <a
+                  href={buildWhatsAppProofUrl(lastOrder)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  Send Screenshot on WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(lastOrder.orderId);
+                    setCopiedOrderId(true);
+                  }}
+                  className="px-3.5 py-2 rounded-lg bg-slate-900 border border-emerald-500/40 text-emerald-200 hover:bg-slate-800 text-xs font-semibold transition"
+                >
+                  {copiedOrderId
+                    ? `Copied ${lastOrder.orderId}`
+                    : `Copy Order ID (${lastOrder.orderId})`}
+                </button>
+              </div>
+            )}
           </div>
         )}
 
