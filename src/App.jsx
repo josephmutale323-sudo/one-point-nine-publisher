@@ -762,7 +762,12 @@ function OnePointNinePlatform() {
   const [printJobs, setPrintJobs] = useState(INITIAL_JOBS);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [previewSample, setPreviewSample] = useState(null);
+  const [brokenImages, setBrokenImages] = useState({});
   const formatCardRef = useRef(null);
+
+  const markImageBroken = (src) => {
+    setBrokenImages((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+  };
 
   useEffect(() => {
     const handler = (e) => {
@@ -1122,29 +1127,43 @@ function OnePointNinePlatform() {
                     <h3>{service.name}</h3>
                   </div>
 
-                  {service.samples?.map((sample) => (
-                    <button
-                      key={`${service.id}-${sample.src}`}
-                      type="button"
-                      onClick={() =>
-                        setPreviewSample({ ...sample, serviceName: service.name })
-                      }
-                      className="w-full text-left rounded-xl overflow-hidden bg-slate-950 border border-slate-800 hover:border-amber-400/60 transition"
-                    >
-                      <img
-                        src={sample.src}
-                        alt={sample.alt}
-                        loading="lazy"
-                        className="w-full h-44 object-cover object-center"
-                      />
-                      <div className="px-3 py-2 flex items-center justify-between text-[11px] text-slate-300">
-                        <span>{sample.caption}</span>
-                        <span className="text-amber-300 font-semibold">
-                          Tap to zoom
-                        </span>
-                      </div>
-                    </button>
-                  ))}
+                  {service.samples?.map((sample) => {
+                    const isBroken = Boolean(brokenImages[sample.src]);
+                    return (
+                      <button
+                        key={`${service.id}-${sample.src}`}
+                        type="button"
+                        onClick={() =>
+                          setPreviewSample({ ...sample, serviceName: service.name })
+                        }
+                        className="w-full text-left rounded-xl overflow-hidden bg-slate-950 border border-slate-800 hover:border-amber-400/60 transition"
+                      >
+                        {!isBroken ? (
+                          <img
+                            src={sample.src}
+                            alt={sample.alt}
+                            loading="lazy"
+                            onError={() => markImageBroken(sample.src)}
+                            className="w-full h-44 object-cover object-center"
+                          />
+                        ) : (
+                          <div className="w-full h-44 flex flex-col items-center justify-center gap-1 px-4 text-center text-xs text-slate-400 bg-slate-950">
+                            <ImageIcon className="w-6 h-6 text-amber-400/70" />
+                            <span className="font-semibold text-amber-300">
+                              {sample.caption}
+                            </span>
+                            <span>Sample photo pending upload to public/</span>
+                          </div>
+                        )}
+                        <div className="px-3 py-2 flex items-center justify-between text-[11px] text-slate-300">
+                          <span>{sample.caption}</span>
+                          <span className="text-amber-300 font-semibold">
+                            Tap to zoom
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
 
                   <p className="text-sm text-slate-300">{service.desc}</p>
                   <ul className="text-xs text-slate-400 space-y-1 pt-1">
@@ -1251,11 +1270,24 @@ function OnePointNinePlatform() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <img
-              src={previewSample.src}
-              alt={previewSample.alt}
-              className="w-full max-h-[75vh] object-contain bg-slate-950"
-            />
+            {!brokenImages[previewSample.src] ? (
+              <img
+                src={previewSample.src}
+                alt={previewSample.alt}
+                onError={() => markImageBroken(previewSample.src)}
+                className="w-full max-h-[75vh] object-contain bg-slate-950"
+              />
+            ) : (
+              <div className="p-10 text-center space-y-2 bg-slate-950">
+                <ImageIcon className="w-8 h-8 text-amber-400/70 mx-auto" />
+                <p className="text-sm font-semibold text-amber-300">
+                  {previewSample.caption}
+                </p>
+                <p className="text-xs text-slate-400">
+                  Upload {previewSample.src} to the public/ folder on main to view this sample.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}
