@@ -391,10 +391,17 @@ const PRINT_SERVICES = [
     name: "Flyers",
     icon: FileSpreadsheet,
     unitLabel: "packs",
-    desc: "A5/A4 glossy or matte promotional flyers (100-pack).",
+    desc: "A5/A4 glossy or matte promotional flyers (100-pack) with same-day turnaround.",
     options: ["A5 Flyers (100-pack)", "A4 Flyers (100-pack)"],
     unitPriceZmw: { "A5 Flyers (100-pack)": 180, "A4 Flyers (100-pack)": 180 },
     maxQty: 20,
+    samples: [
+      {
+        src: "/1000012369.jpg",
+        alt: "ONE POINT NINE flyers printing press and stacked A5/A4 promos",
+        caption: "Same-Day Flyers",
+      },
+    ],
   },
   {
     id: "clothes",
@@ -412,6 +419,13 @@ const PRINT_SERVICES = [
     colors: ["Black", "White", "Navy", "Indigo", "Amber Gold"],
     printSides: ["Front Only", "Front & Back (+K0)", "Left Chest + Back"],
     maxQty: 50,
+    samples: [
+      {
+        src: "/1000012370.jpg",
+        alt: "ONE POINT NINE white, navy, and black custom printed T-shirts and heat press",
+        caption: "Tees & Heat Press",
+      },
+    ],
   },
   {
     id: "posters",
@@ -422,6 +436,13 @@ const PRINT_SERVICES = [
     options: ["A2/A1 Posters", "Pull-Up / Vinyl Banners"],
     unitPriceZmw: { "A2/A1 Posters": 85, "Pull-Up / Vinyl Banners": 650 },
     maxQty: 25,
+    samples: [
+      {
+        src: "/1000012371.jpg",
+        alt: "ONE POINT NINE large-format banner printer and vinyl rolls",
+        caption: "Vinyl & Pull-Up Banners",
+      },
+    ],
   },
   {
     id: "business",
@@ -435,6 +456,13 @@ const PRINT_SERVICES = [
       "Brochures / Stickers / Bookmarks (100-pack)": 200,
     },
     maxQty: 20,
+    samples: [
+      {
+        src: "/1000012369.jpg",
+        alt: "ONE POINT NINE business cards, brochures, and CMYK color swatches",
+        caption: "Cards & CMYK Promo",
+      },
+    ],
   },
 ];
 
@@ -733,6 +761,7 @@ function OnePointNinePlatform() {
   const [featuredBook, setFeaturedBook] = useState(INITIAL_BOOKS[0]);
   const [printJobs, setPrintJobs] = useState(INITIAL_JOBS);
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [previewSample, setPreviewSample] = useState(null);
   const formatCardRef = useRef(null);
 
   useEffect(() => {
@@ -1080,15 +1109,43 @@ function OnePointNinePlatform() {
           <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {PRINT_SERVICES.map((service) => {
               const Icon = service.icon;
+              const quoteUrl = `https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(
+                `Hello ONE POINT NINE Publisher, I want a quote for ${service.name} in Lusaka.`
+              )}`;
               return (
                 <div
                   key={service.id}
-                  className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
+                  className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3"
                 >
                   <div className="flex items-center gap-2.5 text-amber-400 font-bold">
                     <Icon className="w-5 h-5" />
                     <h3>{service.name}</h3>
                   </div>
+
+                  {service.samples?.map((sample) => (
+                    <button
+                      key={`${service.id}-${sample.src}`}
+                      type="button"
+                      onClick={() =>
+                        setPreviewSample({ ...sample, serviceName: service.name })
+                      }
+                      className="w-full text-left rounded-xl overflow-hidden bg-slate-950 border border-slate-800 hover:border-amber-400/60 transition"
+                    >
+                      <img
+                        src={sample.src}
+                        alt={sample.alt}
+                        loading="lazy"
+                        className="w-full h-44 object-cover object-center"
+                      />
+                      <div className="px-3 py-2 flex items-center justify-between text-[11px] text-slate-300">
+                        <span>{sample.caption}</span>
+                        <span className="text-amber-300 font-semibold">
+                          Tap to zoom
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+
                   <p className="text-sm text-slate-300">{service.desc}</p>
                   <ul className="text-xs text-slate-400 space-y-1 pt-1">
                     {service.options.map((opt) => (
@@ -1100,6 +1157,15 @@ function OnePointNinePlatform() {
                       </li>
                     ))}
                   </ul>
+
+                  <a
+                    href={quoteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full text-center py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition"
+                  >
+                    Request {service.name} Quote on WhatsApp
+                  </a>
                 </div>
               );
             })}
@@ -1163,6 +1229,36 @@ function OnePointNinePlatform() {
           </section>
         )}
       </main>
+
+      {previewSample && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+          onClick={() => setPreviewSample(null)}
+        >
+          <div
+            className="max-w-2xl w-full bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+              <span className="text-sm font-bold text-amber-400">
+                {previewSample.serviceName} — {previewSample.caption}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPreviewSample(null)}
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <img
+              src={previewSample.src}
+              alt={previewSample.alt}
+              className="w-full max-h-[75vh] object-contain bg-slate-950"
+            />
+          </div>
+        </div>
+      )}
 
       {checkoutBook && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
