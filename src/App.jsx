@@ -320,5 +320,957 @@ const INTERNATIONAL_PUBLISHING_STAGES = [
   },
   {
     number: 10,
-    name: "Marketing,
-    
+    name: "Marketing, Sales & Royalty Reporting",
+    icon: Megaphone,
+    activities: "Launch campaigns, sales tracking, and scheduled royalty statements and payouts.",
+    gate: "Quarterly/Monthly Royalty Statements",
+  },
+];
+
+const TERMS_SECTIONS = [
+  "All",
+  "Author Rights & Royalties",
+  "ISBN & Publishing",
+  "In-House Print & Apparel",
+  "Payments & Refunds",
+  "Digital Content & Privacy",
+];
+
+const TERMS_CLAUSES = [
+  {
+    number: 1,
+    category: "Digital Content & Privacy",
+    title: "Acceptance of Terms & Scope",
+    badge: "General",
+    icon: FileSignature,
+    summary: "By accessing ONE POINT NINE Publisher, you agree to these Terms & Conditions.",
+    points: [
+      "Covers eBooks, Audiobooks, Hard Copy books, and ONE POINT NINE In-House Production.",
+      "Pricing is in Zambian Kwacha (ZMW).",
+    ],
+  },
+  {
+    number: 2,
+    category: "Author Rights & Royalties",
+    title: "Author Rights, Ownership & Intellectual Property",
+    badge: "Author Protection",
+    icon: ShieldCheck,
+    summary: "Authors retain full copyright and intellectual property ownership of their original works.",
+    points: [
+      "Non-exclusive license for distribution and in-house printing unless otherwise agreed.",
+    ],
+  },
+  {
+    number: 3,
+    category: "ISBN & Publishing",
+    title: "ISBN Assignment & Editions",
+    badge: "ISBN Rules",
+    icon: BookMarked,
+    summary: "Books may use an author-owned ISBN-13 or a provisional ONE POINT NINE ISBN.",
+    points: [
+      "Distinct formats may require separate ISBN identifiers.",
+    ],
+  },
+  {
+    number: 4,
+    category: "Author Rights & Royalties",
+    title: "Royalties & Payout Terms (ZMW)",
+    badge: "70% / 60%−K75",
+    icon: Wallet,
+    summary: "Royalties are calculated automatically in ZMW on confirmed, paid orders only.",
+    points: [
+      "eBooks & Audiobooks: 70% of paid sale price.",
+      "Hard Copy Books: MAX(0, 60% of paid sale price minus K75.00 print cost).",
+    ],
+  },
+];
+
+const PRINT_SERVICES = [
+  {
+    id: "flyers",
+    name: "Flyers",
+    icon: FileSpreadsheet,
+    unitLabel: "packs",
+    desc: "A5/A4 glossy or matte promotional flyers (100-pack).",
+    options: ["A5 Flyers (100-pack)", "A4 Flyers (100-pack)"],
+    unitPriceZmw: { "A5 Flyers (100-pack)": 180, "A4 Flyers (100-pack)": 180 },
+    maxQty: 20,
+  },
+  {
+    id: "clothes",
+    name: "Clothes & Apparel",
+    icon: Shirt,
+    unitLabel: "pieces",
+    desc: "Custom T-Shirts, Hoodies, Polo Shirts, Caps, and Tote Bags.",
+    options: ["Custom T-Shirt Printing", "Hoodies & Polo Shirts", "Branded Caps & Tote Bags"],
+    unitPriceZmw: {
+      "Custom T-Shirt Printing": 160,
+      "Hoodies & Polo Shirts": 320,
+      "Branded Caps & Tote Bags": 110,
+    },
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    colors: ["Black", "White", "Navy", "Indigo", "Amber Gold"],
+    printSides: ["Front Only", "Front & Back (+K0)", "Left Chest + Back"],
+    maxQty: 50,
+  },
+  {
+    id: "posters",
+    name: "Posters & Banners",
+    icon: ImageIcon,
+    unitLabel: "units",
+    desc: "A2/A1 Posters and Pull-Up / Vinyl Banners.",
+    options: ["A2/A1 Posters", "Pull-Up / Vinyl Banners"],
+    unitPriceZmw: { "A2/A1 Posters": 85, "Pull-Up / Vinyl Banners": 650 },
+    maxQty: 25,
+  },
+  {
+    id: "business",
+    name: "Business & Promo",
+    icon: Sticker,
+    unitLabel: "packs",
+    desc: "Business Cards, Brochures, Stickers, and Bookmarks.",
+    options: ["Business Cards (100-pack)", "Brochures / Stickers / Bookmarks (100-pack)"],
+    unitPriceZmw: {
+      "Business Cards (100-pack)": 150,
+      "Brochures / Stickers / Bookmarks (100-pack)": 200,
+    },
+    maxQty: 20,
+  },
+];
+
+const PAYMENT_METHODS = [
+  { id: "airtel_money", label: "Airtel Money (+260 975 691 943)", type: "mobile" },
+  { id: "mtn_momo", label: "MTN MoMo (*303#)", type: "mobile" },
+  { id: "zamtel_money", label: "Zamtel Money", type: "mobile" },
+  { id: "card", label: "Visa / Mastercard", type: "card" },
+];
+
+const INITIAL_JOBS = [
+  {
+    id: "JOB-1001",
+    orderId: "ORD-1001",
+    bookTitle: "Forged",
+    isbn13: "978-9982-00-147-2",
+    buyerName: "Joseph Mutale",
+    city: "Lusaka",
+    quantity: 1,
+    stageIndex: 2,
+    amountZmw: 295,
+    paymentMethod: "Airtel Money (+260 975 691 943)",
+    orderedAt: "Today, 09:40 AM",
+  },
+];
+
+const PAID_ORDERS_SUMMARY = {
+  ordersCount: 5,
+  grossZmw: 672.0,
+  printCostZmw: 75.0,
+  totalRoyaltiesZmw: 373.4,
+  platformNetZmw: 223.6,
+};
+
+function BookProductCard({ book, onCompareFormats, onBuyNow }) {
+  return (
+    <article className="bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col w-full">
+      <div className="p-4 pb-0 flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1 rounded-full">
+          {book.emblem}
+        </span>
+        <span className="text-[11px] text-slate-500">{book.genre}</span>
+      </div>
+
+      <div className="p-4">
+        <div
+          className={`w-full h-52 rounded-xl overflow-hidden flex items-center justify-center bg-gradient-to-br ${book.coverColor} border border-slate-200`}
+        >
+          {book.coverUrl ? (
+            <img
+              src={book.coverUrl}
+              alt={`${book.title} cover`}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="text-center p-4">
+              <span
+                className={`text-[10px] font-bold tracking-widest uppercase ${book.accentText}`}
+              >
+                {book.emblem}
+              </span>
+              <h4 className="text-lg font-extrabold text-white mt-1">
+                {book.title}
+              </h4>
+              <p className="text-xs text-slate-300 mt-0.5">{book.author}</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="px-4 pb-4 flex-1 flex flex-col justify-between gap-3">
+        <div>
+          <h3 className="text-base font-extrabold text-slate-900 leading-snug">
+            {book.title}
+          </h3>
+          <p className="text-xs text-slate-600 mt-0.5">by {book.author}</p>
+          <p className="text-[11px] text-slate-400 mt-1">
+            ISBN {book.isbn13} &bull; {book.pages} pages
+          </p>
+
+          <div className="flex flex-wrap gap-1.5 mt-2.5">
+            <span className="text-[11px] font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+              eBook K{book.ebookPriceZmw}
+            </span>
+            <span className="text-[11px] font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+              Audio K{book.audiobookPriceZmw}
+            </span>
+            <span className="text-[11px] font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+              Print K{book.hardcopyPriceZmw}
+            </span>
+          </div>
+        </div>
+
+        <div className="pt-2 border-t border-slate-100">
+          <div className="flex items-baseline justify-between">
+            <span className="text-2xl font-extrabold text-slate-900">
+              K{book.ebookPriceZmw}
+            </span>
+            <span className="text-xs font-semibold text-emerald-700">
+              ✓ Available in Lusaka
+            </span>
+          </div>
+          <div className="mt-3 space-y-2">
+            <button
+              type="button"
+              onClick={() => onCompareFormats?.(book)}
+              className="w-full bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold py-2 rounded-xl border border-slate-200 transition"
+            >
+              Compare Formats
+            </button>
+            <button
+              type="button"
+              onClick={() => onBuyNow?.(book, "ebook")}
+              className="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 text-sm font-bold py-2.5 rounded-xl transition"
+            >
+              Buy Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function MultiFormatPurchaseCard({ book, onBuyNow }) {
+  const [selectedFormat, setSelectedFormat] = useState("hardcopy");
+
+  useEffect(() => {
+    setSelectedFormat("hardcopy");
+  }, [book?.id]);
+
+  if (!book) return null;
+
+  const formats = [
+    {
+      id: "ebook",
+      label: "eBook",
+      price: book.ebookPriceZmw,
+      meta: `${book.pages} pages · Digital`,
+    },
+    {
+      id: "audiobook",
+      label: "Audiobook",
+      price: book.audiobookPriceZmw,
+      meta: `${book.audioDuration} · ${book.narrator}`,
+    },
+    {
+      id: "hardcopy",
+      label: "Hard Copy",
+      price: book.hardcopyPriceZmw,
+      meta: "In-House Print · Lusaka",
+    },
+  ];
+
+  const active = formats.find((f) => f.id === selectedFormat) || formats[0];
+  const whatsappUrl = `https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(
+    `Hello ONE POINT NINE Publisher, I want to order "${book.title}" (${active.label} - K${active.price}).`
+  )}`;
+
+  return (
+    <div className="bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-sm p-5 w-full">
+      <span className="inline-block bg-orange-500 text-white text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-md">
+        ★ {book.genre}
+      </span>
+
+      <h2 className="text-2xl font-extrabold text-slate-900 mt-3">
+        {book.title}
+      </h2>
+      <p className="text-sm text-slate-600 mt-0.5">
+        By {book.author} &bull; {book.isbnType} ({book.isbn13})
+      </p>
+      <p className="text-xs text-slate-500 mt-2 leading-relaxed">
+        {book.description}
+      </p>
+
+      <div className="grid grid-cols-3 gap-2.5 mt-4">
+        {formats.map((fmt) => {
+          const isSelected = fmt.id === selectedFormat;
+          return (
+            <button
+              key={fmt.id}
+              type="button"
+              onClick={() => setSelectedFormat(fmt.id)}
+              className={`relative text-center rounded-xl p-3 border-2 transition ${
+                isSelected
+                  ? "border-slate-900 bg-amber-50/50 ring-1 ring-amber-400"
+                  : "border-slate-200 bg-white hover:border-slate-300"
+              }`}
+            >
+              {isSelected && (
+                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+                  ✓ Selected
+                </span>
+              )}
+              <p className="text-xs font-semibold text-slate-700 mt-1">
+                {fmt.label}
+              </p>
+              <p className="text-lg font-extrabold text-slate-900 mt-1">
+                K{fmt.price}
+              </p>
+              <p className="text-[10px] text-slate-500 mt-1 leading-tight">
+                {fmt.meta}
+              </p>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-5 space-y-2.5">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full text-center bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-3 rounded-xl transition"
+        >
+          Order via WhatsApp (+260 975 691 943)
+        </a>
+        <button
+          type="button"
+          onClick={() => onBuyNow?.(book, selectedFormat)}
+          className="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 text-sm font-bold py-3 rounded-xl transition"
+        >
+          Checkout ({active.label} — K{active.price})
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CategoryShowcaseCard({ onSelectGenre, onOpenPrint }) {
+  const tiles = [
+    {
+      id: "Personal Growth",
+      label: "Personal Growth",
+      icon: "📈",
+      onClick: () => onSelectGenre?.("Personal Growth"),
+    },
+    {
+      id: "Fiction",
+      label: "Fiction",
+      icon: "📚",
+      onClick: () => onSelectGenre?.("Fiction"),
+    },
+    {
+      id: "Business",
+      label: "Business",
+      icon: "💼",
+      onClick: () => onSelectGenre?.("Business"),
+    },
+    {
+      id: "Print",
+      label: "In-House Printing",
+      icon: "🖨️",
+      onClick: () => onOpenPrint?.(),
+    },
+  ];
+
+  return (
+    <div className="bg-white text-slate-900 rounded-2xl border border-slate-200 shadow-sm p-5 w-full">
+      <h3 className="text-lg font-extrabold text-slate-900 mb-4">
+        Explore Categories
+      </h3>
+
+      <div className="grid grid-cols-2 gap-3">
+        {tiles.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={item.onClick}
+            className="bg-slate-50 hover:bg-slate-100 rounded-xl p-4 flex flex-col items-center justify-center text-center transition border border-slate-100"
+          >
+            <span className="text-3xl mb-2" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className="text-xs font-semibold text-slate-800">
+              {item.label}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onSelectGenre?.("All")}
+        className="inline-flex items-center gap-1 text-sm font-semibold text-teal-700 hover:text-teal-800 mt-4"
+      >
+        See all categories ›
+      </button>
+    </div>
+  );
+}
+
+function OnePointNinePlatform() {
+  const [activeTab, setActiveTab] = useState("store");
+  const [books, setBooks] = useState(INITIAL_BOOKS);
+  const [featuredBook, setFeaturedBook] = useState(INITIAL_BOOKS[0]);
+  const [printJobs, setPrintJobs] = useState(INITIAL_JOBS);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const formatCardRef = useRef(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState("All");
+  const [selectedGroup, setSelectedGroup] = useState("All");
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const categoriesRef = useRef(null);
+
+  const [subscribers, setSubscribers] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SUBSCRIBER_STORAGE_KEY));
+      return saved?.accounts?.length ? saved.accounts : DEFAULT_SUBSCRIBERS;
+    } catch {
+      return DEFAULT_SUBSCRIBERS;
+    }
+  });
+
+  const [activeSubscriberId, setActiveSubscriberId] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SUBSCRIBER_STORAGE_KEY));
+      return saved?.activeId || DEFAULT_SUBSCRIBERS[0].id;
+    } catch {
+      return DEFAULT_SUBSCRIBERS[0].id;
+    }
+  });
+
+  const activeSubscriber = useMemo(
+    () =>
+      subscribers.find((s) => s.id === activeSubscriberId) ||
+      subscribers[0] ||
+      DEFAULT_SUBSCRIBERS[0],
+    [subscribers, activeSubscriberId]
+  );
+
+  const filteredBooks = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return books.filter((book) => {
+      const matchesGenre =
+        selectedGenre === "All" || book.genre === selectedGenre;
+      const matchesQuery =
+        !q ||
+        book.title.toLowerCase().includes(q) ||
+        book.author.toLowerCase().includes(q) ||
+        book.isbn13.toLowerCase().includes(q);
+      return matchesGenre && matchesQuery;
+    });
+  }, [books, searchQuery, selectedGenre]);
+
+  const [checkoutBook, setCheckoutBook] = useState(null);
+  const [checkoutFormat, setCheckoutFormat] = useState("ebook");
+  const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0].id);
+  const [txReference, setTxReference] = useState("");
+  const [orderNotice, setOrderNotice] = useState("");
+  const [lastOrder, setLastOrder] = useState(null);
+  const [copiedOrderId, setCopiedOrderId] = useState(false);
+
+  const openCheckoutForBook = (book, format = "ebook") => {
+    setFeaturedBook(book);
+    setCheckoutBook(book);
+    setCheckoutFormat(format);
+    setPaymentMethod("airtel_money");
+    setTxReference("");
+  };
+
+  const handleCompareFormats = (book) => {
+    setFeaturedBook(book);
+    formatCardRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
+  const handleConfirmOrder = (e) => {
+    e.preventDefault();
+    if (!checkoutBook) return;
+    if (paymentMethod === "airtel_money" && !txReference.trim()) {
+      setOrderNotice(
+        "Enter your Airtel Money transaction ID after sending to +260 975 691 943 (Joseph Mutale)."
+      );
+      setLastOrder(null);
+      return;
+    }
+
+    const price =
+      checkoutFormat === "hardcopy"
+        ? checkoutBook.hardcopyPriceZmw
+        : checkoutFormat === "audiobook"
+        ? checkoutBook.audiobookPriceZmw
+        : checkoutBook.ebookPriceZmw;
+
+    const orderId = `OPN-${Date.now().toString().slice(-6)}`;
+    const refText = txReference.trim() || "Attached in screenshot";
+
+    setLastOrder({
+      orderId,
+      title: checkoutBook.title,
+      format: checkoutFormat,
+      price,
+      reference: refText,
+      buyerName: activeSubscriber?.name || "",
+    });
+    setCopiedOrderId(false);
+
+    setOrderNotice(
+      `Order ${orderId} submitted for "${checkoutBook.title}" (${checkoutFormat}, K${price}). Pending manual verification for +260 975 691 943 (Joseph Mutale).`
+    );
+    setTxReference("");
+    setCheckoutBook(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-white">
+      <header className="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-sm">
+              1.9
+            </div>
+            <div>
+              <h1 className="font-extrabold tracking-tight text-amber-400 leading-tight">
+                ONE POINT NINE
+              </h1>
+              <p className="text-[11px] text-slate-400 leading-tight">
+                Publishing &bull; Print &bull; Zambia
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <a
+              href={`https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(
+                "Hello ONE POINT NINE Publisher, I need help with an order or book."
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition"
+            >
+              <Send className="w-3.5 h-3.5" />
+              WhatsApp
+            </a>
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={handleInstallApp}
+                className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 hover:bg-amber-300 transition"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Install App
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:border-amber-400/50 transition"
+              aria-label="Toggle Menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="max-w-6xl mx-auto px-4 pb-3">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2 shadow-xl">
+              {[
+                { id: "store", label: "Bookstore" },
+                { id: "print", label: "Print & Apparel" },
+                { id: "process", label: "10-Stage Publishing" },
+                { id: "terms", label: "Terms & Conditions" },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                    activeTab === item.id
+                      ? "bg-amber-400 text-slate-950"
+                      : "text-slate-200 hover:bg-slate-800"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+              <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-400 px-3">
+                Airtel Money &amp; WhatsApp:{" "}
+                <span className="text-amber-300 font-semibold">
+                  +260 975 691 943
+                </span>{" "}
+                (Joseph Mutale)
+              </div>
+            </div>
+          </div>
+        )}
+
+        <nav className="max-w-6xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+          {[
+            { id: "store", label: "Bookstore" },
+            { id: "print", label: "Print & Apparel" },
+            { id: "process", label: "10-Stage Publishing" },
+            { id: "terms", label: "Terms" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
+                activeTab === tab.id
+                  ? "bg-amber-400 text-slate-950"
+                  : "bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+        {orderNotice && (
+          <div className="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5 text-sm text-emerald-200">
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                <span>{orderNotice}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setOrderNotice("");
+                  setLastOrder(null);
+                  setCopiedOrderId(false);
+                }}
+                className="text-emerald-300 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {lastOrder && (
+              <div className="flex flex-wrap gap-2 pl-7">
+                <a
+                  href={buildWhatsAppProofUrl(lastOrder)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  Send the screenshot / proof of payment on WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(lastOrder.orderId);
+                    setCopiedOrderId(true);
+                  }}
+                  className="px-3.5 py-2 rounded-lg bg-slate-900 border border-emerald-500/40 text-emerald-200 hover:bg-slate-800 text-xs font-semibold transition"
+                >
+                  {copiedOrderId
+                    ? `Copied ${lastOrder.orderId}`
+                    : `Copy Order ID (${lastOrder.orderId})`}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "store" && (
+          <section className="space-y-6">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search title, author, or ISBN..."
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              <select
+                value={selectedGenre}
+                onChange={(e) => setSelectedGenre(e.target.value)}
+                className="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:border-amber-400"
+              >
+                <option value="All">All Genres</option>
+                {BOOK_GENRES.map((genre) => (
+                  <option key={genre} value={genre}>
+                    {genre}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div
+              ref={formatCardRef}
+              className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start"
+            >
+              <div className="lg:col-span-2">
+                <MultiFormatPurchaseCard
+                  book={featuredBook}
+                  onBuyNow={openCheckoutForBook}
+                />
+              </div>
+              <CategoryShowcaseCard
+                onSelectGenre={(genre) => setSelectedGenre(genre)}
+                onOpenPrint={() => setActiveTab("print")}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredBooks.map((book) => (
+                <BookProductCard
+                  key={book.id}
+                  book={book}
+                  onCompareFormats={handleCompareFormats}
+                  onBuyNow={openCheckoutForBook}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeTab === "print" && (
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {PRINT_SERVICES.map((service) => {
+              const Icon = service.icon;
+              return (
+                <div
+                  key={service.id}
+                  className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2"
+                >
+                  <div className="flex items-center gap-2.5 text-amber-400 font-bold">
+                    <Icon className="w-5 h-5" />
+                    <h3>{service.name}</h3>
+                  </div>
+                  <p className="text-sm text-slate-300">{service.desc}</p>
+                  <ul className="text-xs text-slate-400 space-y-1 pt-1">
+                    {service.options.map((opt) => (
+                      <li key={opt}>
+                        {opt} —{" "}
+                        <span className="text-amber-300 font-semibold">
+                          K{service.unitPriceZmw[opt]}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </section>
+        )}
+
+        {activeTab === "process" && (
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {INTERNATIONAL_PUBLISHING_STAGES.map((stage) => {
+              const Icon = stage.icon;
+              return (
+                <div
+                  key={stage.number}
+                  className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>
+                      {stage.number}. {stage.name}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300">{stage.activities}</p>
+                  <p className="text-[11px] text-slate-500">
+                    Gate: {stage.gate}
+                  </p>
+                </div>
+              );
+            })}
+          </section>
+        )}
+
+        {activeTab === "terms" && (
+          <section className="space-y-3">
+            {TERMS_CLAUSES.map((clause) => {
+              const Icon = clause.icon;
+              return (
+                <div
+                  key={clause.number}
+                  className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>
+                        {clause.number}. {clause.title}
+                      </span>
+                    </div>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-amber-300">
+                      {clause.badge}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300">{clause.summary}</p>
+                  <ul className="list-disc list-inside text-xs text-slate-400 space-y-1">
+                    {clause.points.map((pt) => (
+                      <li key={pt}>{pt}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </section>
+        )}
+      </main>
+
+      {checkoutBook && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-slate-900 border border-amber-400/40 rounded-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold text-white">
+                  Checkout: {checkoutBook.title}
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Signed in as {activeSubscriber?.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCheckoutBook(null)}
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmOrder} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">
+                  Format
+                </label>
+                <select
+                  value={checkoutFormat}
+                  onChange={(e) => setCheckoutFormat(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
+                >
+                  <option value="ebook">
+                    eBook — K{checkoutBook.ebookPriceZmw}
+                  </option>
+                  <option value="audiobook">
+                    Audiobook — K{checkoutBook.audiobookPriceZmw}
+                  </option>
+                  <option value="hardcopy">
+                    Hard Copy — K{checkoutBook.hardcopyPriceZmw}
+                  </option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">
+                  Payment Method
+                </label>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white"
+                >
+                  {PAYMENT_METHODS.map((pm) => (
+                    <option key={pm.id} value={pm.id}>
+                      {pm.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {paymentMethod === "airtel_money" && (
+                <div className="bg-amber-400/10 border border-amber-400/40 rounded-xl p-3 space-y-2">
+                  <p className="text-xs text-amber-200 leading-relaxed">
+                    Send payment via <strong>Airtel Money</strong> to{" "}
+                    <strong>+260 975 691 943</strong> (
+                    <strong>Joseph Mutale</strong>), then enter your
+                    transaction ID below for manual verification.
+                  </p>
+                  <input
+                    type="text"
+                    value={txReference}
+                    onChange={(e) => setTxReference(e.target.value)}
+                    placeholder="e.g. MP241228.1234.A12345"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-amber-400/40 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                  />
+                  <a
+                    href={`https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(
+                      `Hello ONE POINT NINE Publisher, I am sending proof of payment for ${checkoutBook.title} (${checkoutFormat}) via Airtel Money to +260 975 691 943.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 underline hover:text-emerald-200"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    Send the screenshot / proof of payment on WhatsApp
+                  </a>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition"
+              >
+                Submit Order for Verification
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AppErrorBoundary>
+      <OnePointNinePlatform />
+    </AppErrorBoundary>
+  );
+}
