@@ -397,23 +397,6 @@ const PRINT_SERVICES = [
     maxQty: 20,
   },
   {
-    id: "clothes",
-    name: "Clothes & Apparel",
-    icon: Shirt,
-    unitLabel: "pieces",
-    desc: "Custom T-Shirts, Hoodies, Polo Shirts, Caps, and Tote Bags.",
-    options: ["Custom T-Shirt Printing", "Hoodies & Polo Shirts", "Branded Caps & Tote Bags"],
-    unitPriceZmw: {
-      "Custom T-Shirt Printing": 160,
-      "Hoodies & Polo Shirts": 320,
-      "Branded Caps & Tote Bags": 110,
-    },
-    sizes: ["S", "M", "L", "XL", "XXL"],
-    colors: ["Black", "White", "Navy", "Indigo", "Amber Gold"],
-    printSides: ["Front Only", "Front & Back (+K0)", "Left Chest + Back"],
-    maxQty: 50,
-  },
-  {
     id: "posters",
     name: "Posters & Banners",
     icon: ImageIcon,
